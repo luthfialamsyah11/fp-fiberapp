@@ -99,7 +99,7 @@
                         class="px-4 py-2.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold whitespace-nowrap shadow-sm">
                         Fast-Track on WhatsApp &rarr;
                     </a>
-                    <a href="mailto:leoallogne@gmail.com?subject={{ urlencode('[Benteng Siber] $2,500 Dedicated ISP Project Kickoff') }}&body={{ urlencode($waText) }}"
+                    <a href="mailto:luthfiharahap81@gmail.com?subject={{ urlencode('[Benteng Siber] $2,500 Dedicated ISP Project Kickoff') }}&body={{ urlencode($waText) }}"
                         class="px-3.5 py-2.5 rounded-lg bg-white hover:bg-emerald-100 text-emerald-900 border border-emerald-300 text-xs font-bold whitespace-nowrap">
                         Email Architect
                     </a>

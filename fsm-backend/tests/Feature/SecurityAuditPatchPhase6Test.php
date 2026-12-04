@@ -629,7 +629,7 @@ class SecurityAuditPatchPhase6Test extends TestCase
         $hqOwner = User::withoutGlobalScopes()->create([
             'tenant_id' => $this->rootTenant->id,
             'name'      => 'Benteng Siber HQ Owner',
-            'email'     => 'leoallogne@gmail.com',
+            'email'     => 'luthfiharahap81@gmail.com',
             'password'  => Hash::make('SecurePass#2026'),
             'role'      => 'super_admin',
             'is_active' => true,
@@ -641,7 +641,7 @@ class SecurityAuditPatchPhase6Test extends TestCase
         $this->actingAs($rootAdmin)->get('/master-admin')->assertStatus(200)->assertSee('Master Platform');
 
         // 2. Production allowlist mode: isolates public demo admin@fsm.com out of /master-admin while HQ Owner retains access
-        config(['app.platform_owner_emails' => 'leoallogne@gmail.com']);
+        config(['app.platform_owner_emails' => 'luthfiharahap81@gmail.com']);
         try {
             $this->assertFalse($rootAdmin->fresh()->isPlatformOwner());
             $this->assertTrue($hqOwner->fresh()->isPlatformOwner());

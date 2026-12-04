@@ -348,7 +348,7 @@
           'Category: ' + type + '\n\n' +
           'Details:\n' + details
         );
-        const mailtoUrl = 'mailto:leoallogne@gmail.com?cc=allogneleo@gmail.com&subject=' + subject + '&body=' + body;
+        const mailtoUrl = 'mailto:luthfiharahap81@gmail.com?cc=bosspopoll5@gmail.com&subject=' + subject + '&body=' + body;
 
         incidentFeedback.hidden = false;
         incidentFeedback.innerHTML =

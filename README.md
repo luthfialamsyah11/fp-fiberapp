@@ -48,7 +48,7 @@ flowchart TD
 | Layanan / Modul | URL Produksi (Live) | URL Lokal (Dev) | Port Lokal | Basis Teknologi |
 | :--- | :--- | :--- | :--- | :--- |
 | **Landing Page** | `https://bentengsiber.com` | `http://localhost:8000` (atau static) | - | HTML5 / Tailwind |
-| **FSM Admin & REST API** | `https://admin.bentengsiber.com` | `http://127.0.0.1:8000` | `8000` | Laravel 10 (PHP 8.1+) |
+| **FSM Admin & REST API** | `https://admin.bentengsiber.com` | `http://127.0.0.1:8000` | `8000` | Laravel 10 (PHP 8.3+) |
 | **FSM Technician PWA** | `https://app.bentengsiber.com` | `http://127.0.0.1:8100` | `8100` | Ionic 8 / Angular 20 |
 | **Cyber Scanner Micro-SaaS**| `https://scanner.bentengsiber.com` | `http://localhost:3000` | `3000` | Next.js 14 / TypeScript |
 | **Database FSM (MySQL)** | MySQL Shared Server | `127.0.0.1:3307` (XAMPP) | `3307` | MariaDB / MySQL 8.0 |
@@ -369,10 +369,10 @@ Pemindai Micro-SaaS akan aktif di `http://localhost:3000`.
 3. **Solusi Driver PDO LiteSpeed (`Class "PDO" not found`)**:
    Jika administrator hosting menonaktifkan CageFS / Site Isolation, tambahkan `php.ini` di `/public_html/admin/`:
    ```ini
-   extension=/opt/alt/php81/usr/lib64/php/modules/pdo.so
-   extension=/opt/alt/php81/usr/lib64/php/modules/pdo_mysql.so
-   extension=/opt/alt/php81/usr/lib64/php/modules/mbstring.so
-   extension=/opt/alt/php81/usr/lib64/php/modules/fileinfo.so
+   extension=/opt/alt/php83/usr/lib64/php/modules/pdo.so
+   extension=/opt/alt/php83/usr/lib64/php/modules/pdo_mysql.so
+   extension=/opt/alt/php83/usr/lib64/php/modules/mbstring.so
+   extension=/opt/alt/php83/usr/lib64/php/modules/fileinfo.so
    ```
    Lalu tambahkan instruksi ini pada baris paling atas `/public_html/admin/.htaccess`:
    ```apache

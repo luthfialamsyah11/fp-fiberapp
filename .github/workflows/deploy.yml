@@ -28,16 +28,16 @@ jobs:
           node-version: '20'
           cache: 'npm'
 
-      # 2.5 Build Admin Tailwind CSS + Setup PHP 8.2 & Run Backend PHPUnit Quality Gate
+      # 2.5 Build Admin Tailwind CSS + Setup PHP 8.3 & Run Backend PHPUnit Quality Gate
       - name: 🎨 Build Compiled Admin Tailwind CSS
         run: |
           npm --prefix fsm-backend ci
           npm --prefix fsm-backend run build
 
-      - name: 🐘 Setup PHP 8.2
+      - name: 🐘 Setup PHP 8.3
         uses: shivammathur/setup-php@v2
         with:
-          php-version: '8.2'
+          php-version: '8.3'
           extensions: mbstring, xml, pdo_sqlite, sqlite3, fileinfo
           coverage: none
 

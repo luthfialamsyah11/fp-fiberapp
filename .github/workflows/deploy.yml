@@ -67,13 +67,28 @@ jobs:
           fi
           echo "FTP Secrets are populated and ready for deployment."
 
+      - name: 🌐 Resolve FTP Host to IPv4 (Avoid IPv6 AggregateError)
+        id: resolve_ftp
+        env:
+          RAW_FTP_SERVER: ${{ secrets.FTP_SERVER }}
+        run: |
+          IPV4=$(getent ahostsv4 "$RAW_FTP_SERVER" 2>/dev/null | awk '{print $1; exit}')
+          if [ -n "$IPV4" ]; then
+            echo "::add-mask::$IPV4"
+            echo "host=$IPV4" >> "$GITHUB_OUTPUT"
+            echo "Resolved FTP server to IPv4 successfully."
+          else
+            echo "host=$RAW_FTP_SERVER" >> "$GITHUB_OUTPUT"
+            echo "Using configured FTP_SERVER directly."
+          fi
+
       # 4. Deploy Root Landing Page to ./ (public_html root)
       - name: 🚀 Deploy Root Landing Page
         id: ftp_landing
         continue-on-error: true
         uses: SamKirkland/FTP-Deploy-Action@v4.3.5
         with:
-          server: ${{ secrets.FTP_SERVER }}
+          server: ${{ steps.resolve_ftp.outputs.host }}
           username: ${{ secrets.FTP_USERNAME }}
           password: ${{ secrets.FTP_PASSWORD }}
           port: 21
@@ -91,7 +106,7 @@ jobs:
         if: steps.ftp_landing.outcome == 'failure'
         uses: SamKirkland/FTP-Deploy-Action@v4.3.5
         with:
-          server: ${{ secrets.FTP_SERVER }}
+          server: ${{ steps.resolve_ftp.outputs.host }}
           username: ${{ secrets.FTP_USERNAME }}
           password: ${{ secrets.FTP_PASSWORD }}
           port: 21
@@ -109,7 +124,7 @@ jobs:
         continue-on-error: true
         uses: SamKirkland/FTP-Deploy-Action@v4.3.5
         with:
-          server: ${{ secrets.FTP_SERVER }}
+          server: ${{ steps.resolve_ftp.outputs.host }}
           username: ${{ secrets.FTP_USERNAME }}
           password: ${{ secrets.FTP_PASSWORD }}
           port: 21
@@ -126,7 +141,7 @@ jobs:
         if: steps.ftp_pwa.outcome == 'failure'
         uses: SamKirkland/FTP-Deploy-Action@v4.3.5
         with:
-          server: ${{ secrets.FTP_SERVER }}
+          server: ${{ steps.resolve_ftp.outputs.host }}
           username: ${{ secrets.FTP_USERNAME }}
           password: ${{ secrets.FTP_PASSWORD }}
           port: 21
@@ -144,7 +159,7 @@ jobs:
         continue-on-error: true
         uses: SamKirkland/FTP-Deploy-Action@v4.3.5
         with:
-          server: ${{ secrets.FTP_SERVER }}
+          server: ${{ steps.resolve_ftp.outputs.host }}
           username: ${{ secrets.FTP_USERNAME }}
           password: ${{ secrets.FTP_PASSWORD }}
           port: 21
@@ -161,7 +176,7 @@ jobs:
         if: steps.ftp_admin.outcome == 'failure'
         uses: SamKirkland/FTP-Deploy-Action@v4.3.5
         with:
-          server: ${{ secrets.FTP_SERVER }}
+          server: ${{ steps.resolve_ftp.outputs.host }}
           username: ${{ secrets.FTP_USERNAME }}
           password: ${{ secrets.FTP_PASSWORD }}
           port: 21
@@ -179,7 +194,7 @@ jobs:
         continue-on-error: true
         uses: SamKirkland/FTP-Deploy-Action@v4.3.5
         with:
-          server: ${{ secrets.FTP_SERVER }}
+          server: ${{ steps.resolve_ftp.outputs.host }}
           username: ${{ secrets.FTP_USERNAME }}
           password: ${{ secrets.FTP_PASSWORD }}
           port: 21
@@ -205,7 +220,7 @@ jobs:
         if: steps.ftp_core.outcome == 'failure'
         uses: SamKirkland/FTP-Deploy-Action@v4.3.5
         with:
-          server: ${{ secrets.FTP_SERVER }}
+          server: ${{ steps.resolve_ftp.outputs.host }}
           username: ${{ secrets.FTP_USERNAME }}
           password: ${{ secrets.FTP_PASSWORD }}
           port: 21

@@ -92,7 +92,7 @@
     });
 
     window.addEventListener('resize', () => {
-      if (window.innerWidth >= 1120 && drawer.classList.contains('is-open')) {
+      if (window.innerWidth >= 1180 && drawer.classList.contains('is-open')) {
         setOpen(false);
       }
     });

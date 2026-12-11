@@ -34,6 +34,31 @@ class MasterAdminController extends Controller
         $this->authorizePlatformOwner();
 
         return TenantContext::withoutTenant(function () {
+            $schemaSyncError = null;
+
+            if (!Schema::hasTable('tenants')) {
+                try {
+                    \Illuminate\Support\Facades\Artisan::call('migrate', ['--force' => true]);
+                } catch (\Throwable $e) {
+                    $schemaSyncError = $e->getMessage();
+                    \Illuminate\Support\Facades\Log::error('On-demand Master Platform migration failed: ' . $schemaSyncError);
+                }
+            }
+
+            if (!Schema::hasTable('tenants')) {
+                $tenants = collect();
+                $metrics = [
+                    'total_isps'        => 0,
+                    'active_isps'       => 0,
+                    'total_technicians' => Schema::hasTable('users') ? User::where('role', 'technician')->count() : 0,
+                    'total_tasks'       => Schema::hasTable('tasks') ? Task::count() : 0,
+                ];
+                $auditLogs = collect();
+                $auditIntegrity = ['valid' => true, 'checked' => 0, 'broken_id' => null];
+
+                return view('master_admin.index', compact('tenants', 'metrics', 'auditLogs', 'auditIntegrity', 'schemaSyncError'));
+            }
+
             $tenants = Tenant::withCount([
                 'users as technicians_count' => function ($query) {
                     $query->where('role', 'technician');
@@ -56,7 +81,7 @@ class MasterAdminController extends Controller
                 ? PlatformAuditLog::verifyChainIntegrity()
                 : ['valid' => true, 'checked' => 0, 'broken_id' => null];
 
-            return view('master_admin.index', compact('tenants', 'metrics', 'auditLogs', 'auditIntegrity'));
+            return view('master_admin.index', compact('tenants', 'metrics', 'auditLogs', 'auditIntegrity', 'schemaSyncError'));
         });
     }
 

@@ -1,9 +1,17 @@
 @extends('layouts.admin')
 
 @section('title', 'Platform Master Console | Multi-Tenant Management')
+@section('header', 'Master Platform')
 
 @section('content')
 <div class="space-y-6">
+
+    @if(!empty($schemaSyncError))
+    <div class="bg-amber-50 border border-amber-300 text-amber-900 px-4 py-3 rounded-xl text-xs shadow-sm">
+        <strong class="font-bold block mb-0.5">Sinkronisasi Skema Database Tertunda</strong>
+        <span>{{ $schemaSyncError }}</span>
+    </div>
+    @endif
 
     <!-- Top Headline Banner -->
     <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 bg-gradient-to-r from-[#011835] to-[#0f3559] p-6 rounded-2xl text-white shadow-lg">

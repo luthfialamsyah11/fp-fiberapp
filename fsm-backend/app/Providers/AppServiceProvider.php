@@ -13,7 +13,7 @@ use Illuminate\Support\Str;
 
 class AppServiceProvider extends ServiceProvider
 {
-    public const SCHEMA_VERSION = 'v6.0-bright-auth-supervisor';
+    public const SCHEMA_VERSION = 'v8.0-multitenant-master-platform-routers';
 
     public function register(): void
     {
@@ -69,8 +69,19 @@ class AppServiceProvider extends ServiceProvider
         }
 
         $lockFile = storage_path('app/schema_version.lock');
-        if (File::exists($lockFile) && trim(File::get($lockFile)) === self::SCHEMA_VERSION) {
-            return;
+        $lockMatches = File::exists($lockFile) && trim(File::get($lockFile)) === self::SCHEMA_VERSION;
+        if ($lockMatches) {
+            try {
+                if (
+                    Schema::hasTable('tenants') &&
+                    Schema::hasTable('platform_audit_logs') &&
+                    Schema::hasTable('tenant_routers')
+                ) {
+                    return;
+                }
+            } catch (\Throwable $e) {
+                return;
+            }
         }
 
         try {
@@ -94,7 +105,8 @@ class AppServiceProvider extends ServiceProvider
             File::ensureDirectoryExists(dirname($lockFile));
             File::put($lockFile, self::SCHEMA_VERSION);
         } catch (\Throwable $e) {
-            // Never crash web requests if DB is temporarily unreachable
+            // Log error for diagnostics without crashing web requests if DB is temporarily unreachable
+            \Illuminate\Support\Facades\Log::error('Schema auto-sync failed: ' . $e->getMessage());
         }
     }
 }

@@ -12,7 +12,7 @@
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
     
     <!-- Compiled Production Tailwind CSS -->
-    <link rel="stylesheet" href="{{ asset('build/app.css') }}?v=20261120v3">
+    <link rel="stylesheet" href="{{ asset('build/app.css') }}?v=20261211v4">
     
     <!-- Ionicons -->
     <script type="module" src="https://unpkg.com/ionicons@7.1.0/dist/ionicons/ionicons.esm.js"></script>

@@ -26,22 +26,27 @@ return new class extends Migration
      */
     public function up(): void
     {
-        // 1. Ensure default tenant exists so existing data remains 100% valid
-        $defaultTenantId = DB::table('tenants')->insertGetId([
-            'name'             => 'Benteng Siber Demo Operations',
-            'slug'             => 'demo',
-            'contact_name'     => 'System Super Admin',
-            'contact_email'    => 'admin@bentengsiber.com',
-            'contact_phone'    => '081223554539',
-            'plan'             => 'enterprise',
-            'status'           => 'active',
-            'max_technicians'  => 9999,
-            'max_fiber_nodes'  => 9999,
-            'trial_ends_at'    => now()->addYears(10),
-            'brand_color'      => '#0f3559',
-            'created_at'       => now(),
-            'updated_at'       => now(),
-        ]);
+        // 1. Ensure default tenant exists so existing data remains 100% valid (idempotent on retry)
+        $defaultTenantId = DB::table('tenants')->where('slug', 'demo')->value('id')
+            ?? DB::table('tenants')->orderBy('id')->value('id');
+
+        if (!$defaultTenantId) {
+            $defaultTenantId = DB::table('tenants')->insertGetId([
+                'name'             => 'Benteng Siber Demo Operations',
+                'slug'             => 'demo',
+                'contact_name'     => 'System Super Admin',
+                'contact_email'    => 'admin@bentengsiber.com',
+                'contact_phone'    => '081223554539',
+                'plan'             => 'enterprise',
+                'status'           => 'active',
+                'max_technicians'  => 9999,
+                'max_fiber_nodes'  => 9999,
+                'trial_ends_at'    => now()->addYears(10),
+                'brand_color'      => '#0f3559',
+                'created_at'       => now(),
+                'updated_at'       => now(),
+            ]);
+        }
 
         // 2. Add tenant_id to each table, backfill to defaultTenantId, and index
         foreach ($this->tables as $tableName) {

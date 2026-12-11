@@ -128,6 +128,22 @@ return [
 
     /*
     |--------------------------------------------------------------------------
+    | Platform Master Console Owner Allowlist
+    |--------------------------------------------------------------------------
+    |
+    | Restricts /master-admin and the Master Platform sidebar menu in production
+    | exclusively to the private HQ owner account (hiding it completely from the
+    | public sandbox demo account admin@fsm.com).
+    |
+    */
+
+    'platform_owner_emails' => env(
+        'PLATFORM_OWNER_EMAILS',
+        env('APP_ENV', 'production') === 'production' ? 'luthfiharahap81@gmail.com' : ''
+    ),
+
+    /*
+    |--------------------------------------------------------------------------
     | Maintenance Mode Driver
     |--------------------------------------------------------------------------
     |

@@ -46,7 +46,7 @@ if (!$laravelCore) {
 | guarantees every new Admin/API route registers immediately (zero 404/500).
 |
 */
-$deployCacheVersion = '2026-12-11-v8.0-multitenant-master-platform';
+$deployCacheVersion = '2026-12-11-v8.1-lock-master-platform-owner';
 $stampFile = $laravelCore . '/storage/framework/deploy_cache.version';
 $cacheDir = $laravelCore . '/bootstrap/cache';
 $routeCacheFiles = glob($cacheDir . '/routes-*.php') ?: [];

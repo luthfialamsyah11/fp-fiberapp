@@ -34,8 +34,21 @@ class User extends Authenticatable
     }
 
     /**
+     * Normalized lowercase list of emails explicitly authorized as Platform Owners.
+     *
+     * @return array<int, string>
+     */
+    public static function platformOwnerAllowlist(): array
+    {
+        return array_values(array_filter(array_map(
+            fn ($e) => strtolower(trim($e)),
+            explode(',', (string) config('app.platform_owner_emails', env('PLATFORM_OWNER_EMAILS', '')))
+        )));
+    }
+
+    /**
      * Platform Owner gate for /master-admin Console.
-     * Supports optional PLATFORM_OWNER_EMAILS env allowlist to isolate public demo accounts from HQ Master Console.
+     * Supports PLATFORM_OWNER_EMAILS allowlist to isolate public demo accounts from HQ Master Console.
      */
     public function isPlatformOwner(): bool
     {
@@ -43,16 +56,16 @@ class User extends Authenticatable
             return false;
         }
 
-        $allowlist = array_values(array_filter(array_map(
-            fn ($e) => strtolower(trim($e)),
-            explode(',', (string) config('app.platform_owner_emails', env('PLATFORM_OWNER_EMAILS', '')))
-        )));
+        if ($this->tenant_id !== null && (int) $this->tenant_id !== 1) {
+            return false;
+        }
 
+        $allowlist = static::platformOwnerAllowlist();
         if (!empty($allowlist)) {
             return in_array(strtolower((string) $this->email), $allowlist, true);
         }
 
-        return $this->tenant_id === null || (int) $this->tenant_id === 1;
+        return true;
     }
 
     public function isPortalStaff(): bool

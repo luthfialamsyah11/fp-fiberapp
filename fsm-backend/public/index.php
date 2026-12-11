@@ -11,7 +11,7 @@ define('LARAVEL_START', microtime(true));
 |--------------------------------------------------------------------------
 */
 $laravelCore = dirname(__DIR__);
-$deployCacheVersion = '2026-12-11-v8.0-multitenant-master-platform';
+$deployCacheVersion = '2026-12-11-v8.1-lock-master-platform-owner';
 $stampFile = $laravelCore . '/storage/framework/deploy_cache.version';
 $cacheDir = $laravelCore . '/bootstrap/cache';
 $routeCacheFiles = glob($cacheDir . '/routes-*.php') ?: [];

@@ -16,8 +16,19 @@ class StaffController extends Controller
     public function index(Request $request)
     {
         $allowedRoles = User::PORTAL_ROLES;
+        $viewerIsOwner = (bool) auth()->user()?->isPlatformOwner();
+        $ownerAllowlist = !$viewerIsOwner ? User::platformOwnerAllowlist() : [];
 
-        $staffQuery = User::whereIn('role', $allowedRoles)
+        $baseQuery = fn () => User::whereIn('role', $allowedRoles)
+            ->when(!empty($ownerAllowlist), function ($q) use ($ownerAllowlist) {
+                $q->where(function ($sub) use ($ownerAllowlist) {
+                    foreach ($ownerAllowlist as $ownerEmail) {
+                        $sub->whereRaw('LOWER(email) != ?', [$ownerEmail]);
+                    }
+                });
+            });
+
+        $staffQuery = $baseQuery()
             ->when($request->search, function ($query, $search) {
                 $query->where(function ($q) use ($search) {
                     $q->where('name', 'like', "%{$search}%")
@@ -37,11 +48,11 @@ class StaffController extends Controller
         $staffMembers = $staffQuery->paginate(15)->withQueryString();
 
         $roleCounts = [
-            'all'              => User::whereIn('role', $allowedRoles)->count(),
-            'super_admin'      => User::whereIn('role', ['admin', 'super_admin'])->count(),
-            'noc_dispatcher'   => User::where('role', 'noc_dispatcher')->count(),
-            'warehouse_admin'  => User::where('role', 'warehouse_admin')->count(),
-            'field_supervisor' => User::where('role', 'field_supervisor')->count(),
+            'all'              => $baseQuery()->count(),
+            'super_admin'      => $baseQuery()->whereIn('role', ['admin', 'super_admin'])->count(),
+            'noc_dispatcher'   => $baseQuery()->where('role', 'noc_dispatcher')->count(),
+            'warehouse_admin'  => $baseQuery()->where('role', 'warehouse_admin')->count(),
+            'field_supervisor' => $baseQuery()->where('role', 'field_supervisor')->count(),
         ];
 
         return view('staff.index', compact('staffMembers', 'roleCounts'));
@@ -77,6 +88,10 @@ class StaffController extends Controller
             'is_active' => 'boolean',
         ]);
 
+        if (!auth()->user()?->isPlatformOwner() && in_array(strtolower(trim($validated['email'])), User::platformOwnerAllowlist(), true)) {
+            abort(403, 'Reserved platform owner email cannot be provisioned by non-owner staff.');
+        }
+
         $validated['password'] = Hash::make($validated['password']);
         $validated['is_active'] = $request->boolean('is_active', true);
 
@@ -92,6 +107,10 @@ class StaffController extends Controller
     {
         if (!in_array($staff->role, User::PORTAL_ROLES, true)) {
             abort(404, 'User is not a portal staff member.');
+        }
+
+        if (!auth()->user()?->isPlatformOwner() && $staff->isPlatformOwner()) {
+            abort(403, 'Access denied: Platform Owner account is protected.');
         }
 
         $roles = [
@@ -113,6 +132,10 @@ class StaffController extends Controller
             abort(404, 'User is not a portal staff member.');
         }
 
+        if (!auth()->user()?->isPlatformOwner() && $staff->isPlatformOwner()) {
+            abort(403, 'Access denied: Platform Owner account is protected.');
+        }
+
         $validated = $request->validate([
             'name'      => 'required|string|max:255',
             'email'     => ['required', 'string', 'email', 'max:255', Rule::unique('users')->ignore($staff->id)],
@@ -121,6 +144,10 @@ class StaffController extends Controller
             'phone'     => 'nullable|string|max:30',
             'is_active' => 'boolean',
         ]);
+
+        if (!auth()->user()?->isPlatformOwner() && in_array(strtolower(trim($validated['email'])), User::platformOwnerAllowlist(), true)) {
+            abort(403, 'Reserved platform owner email cannot be assigned by non-owner staff.');
+        }
 
         // Safety: Prevent logged-in user from deactivating or demoting their own super_admin account
         if (auth()->id() === $staff->id) {
@@ -152,6 +179,10 @@ class StaffController extends Controller
             abort(404, 'User is not a portal staff member.');
         }
 
+        if (!auth()->user()?->isPlatformOwner() && $staff->isPlatformOwner()) {
+            abort(403, 'Access denied: Platform Owner account is protected.');
+        }
+
         if (auth()->id() === $staff->id) {
             return back()->with('error', 'You cannot deactivate your own active session.');
         }
@@ -174,6 +205,10 @@ class StaffController extends Controller
 
         if (!in_array($staff->role, User::PORTAL_ROLES, true)) {
             abort(404);
+        }
+
+        if (!auth()->user()?->isPlatformOwner() && $staff->isPlatformOwner()) {
+            abort(403, 'Access denied: Platform Owner account is protected.');
         }
 
         $name = $staff->name;
